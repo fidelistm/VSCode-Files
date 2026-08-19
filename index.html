@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizManager Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="fa-solid fa-briefcase"></i>
+      <span>BizManager</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="customers">
+        <i class="fa-solid fa-users"></i><span>Customers</span>
+      </a>
+      <a href="#" class="nav-item" data-page="products">
+        <i class="fa-solid fa-boxes-stacked"></i><span>Products</span>
+      </a>
+      <a href="#" class="nav-item" data-page="invoices">
+        <i class="fa-solid fa-file-invoice-dollar"></i><span>Invoices</span>
+      </a>
+      <a href="#" class="nav-item" data-page="employees">
+        <i class="fa-solid fa-id-badge"></i><span>Employees</span>
+      </a>
+      <a href="#" class="nav-item" data-page="reports">
+        <i class="fa-solid fa-chart-line"></i><span>Reports</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar">JS</div>
+      <div class="user-info">
+        <div class="user-name">John Smith</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="globalSearch" placeholder="Search…" />
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <div class="page-container">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpi-revenue">$0</div>
+              <div class="kpi-label">Total Revenue</div>
+            </div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpi-customers">0</div>
+              <div class="kpi-label">Customers</div>
+            </div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpi-invoices">0</div>
+              <div class="kpi-label">Invoices</div>
+            </div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpi-products">0</div>
+              <div class="kpi-label">Products</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-charts">
+          <div class="chart-card wide">
+            <div class="chart-header">
+              <h3>Revenue Overview</h3>
+              <select id="revenueFilter">
+                <option value="6">Last 6 Months</option>
+                <option value="12">Last 12 Months</option>
+              </select>
+            </div>
+            <canvas id="revenueChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><h3>Invoice Status</h3></div>
+            <canvas id="invoiceStatusChart"></canvas>
+          </div>
+        </div>
+
+        <div class="dashboard-bottom">
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Recent Invoices</h3>
+              <button class="btn btn-sm btn-outline" onclick="App.navigate('invoices')">View All</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody id="recentInvoices"></tbody>
+            </table>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Low Stock Products</h3>
+              <button class="btn btn-sm btn-outline" onclick="App.navigate('products')">View All</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Product</th><th>Category</th><th>Stock</th></tr></thead>
+              <tbody id="lowStockProducts"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section class="page" id="page-customers">
+        <div class="page-toolbar">
+          <input type="text" class="search-input" id="customerSearch" placeholder="Search customers…" />
+          <button class="btn btn-primary" onclick="CustomerModule.openModal()">
+            <i class="fa-solid fa-plus"></i> Add Customer
+          </button>
+        </div>
+        <div class="table-card full-width">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th><th>Email</th><th>Phone</th>
+                <th>Company</th><th>Total Spent</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customersTable"></tbody>
+          </table>
+          <div class="empty-state" id="customersEmpty" style="display:none">
+            <i class="fa-solid fa-users-slash"></i>
+            <p>No customers yet. Add your first customer!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="page" id="page-products">
+        <div class="page-toolbar">
+          <input type="text" class="search-input" id="productSearch" placeholder="Search products…" />
+          <select class="filter-select" id="categoryFilter">
+            <option value="">All Categories</option>
+          </select>
+          <button class="btn btn-primary" onclick="ProductModule.openModal()">
+            <i class="fa-solid fa-plus"></i> Add Product
+          </button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+        <div class="empty-state" id="productsEmpty" style="display:none">
+          <i class="fa-solid fa-box-open"></i>
+          <p>No products yet. Add your first product!</p>
+        </div>
+      </section>
+
+      <!-- INVOICES -->
+      <section class="page" id="page-invoices">
+        <div class="page-toolbar">
+          <input type="text" class="search-input" id="invoiceSearch" placeholder="Search invoices…" />
+          <select class="filter-select" id="invoiceStatusFilter">
+            <option value="">All Statuses</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="overdue">Overdue</option>
+            <option value="draft">Draft</option>
+          </select>
+          <button class="btn btn-primary" onclick="InvoiceModule.openModal()">
+            <i class="fa-solid fa-plus"></i> New Invoice
+          </button>
+        </div>
+        <div class="table-card full-width">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th><th>Customer</th><th>Date</th>
+                <th>Due Date</th><th>Amount</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTable"></tbody>
+          </table>
+          <div class="empty-state" id="invoicesEmpty" style="display:none">
+            <i class="fa-solid fa-file-circle-xmark"></i>
+            <p>No invoices yet. Create your first invoice!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEES -->
+      <section class="page" id="page-employees">
+        <div class="page-toolbar">
+          <input type="text" class="search-input" id="employeeSearch" placeholder="Search employees…" />
+          <select class="filter-select" id="deptFilter">
+            <option value="">All Departments</option>
+          </select>
+          <button class="btn btn-primary" onclick="EmployeeModule.openModal()">
+            <i class="fa-solid fa-plus"></i> Add Employee
+          </button>
+        </div>
+        <div class="employees-grid" id="employeesGrid"></div>
+        <div class="empty-state" id="employeesEmpty" style="display:none">
+          <i class="fa-solid fa-user-slash"></i>
+          <p>No employees yet. Add your first employee!</p>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page" id="page-reports">
+        <div class="reports-grid">
+          <div class="chart-card wide">
+            <div class="chart-header">
+              <h3>Monthly Revenue vs Expenses</h3>
+            </div>
+            <canvas id="revExpChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><h3>Top Products by Revenue</h3></div>
+            <canvas id="topProductsChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><h3>Customer Acquisition</h3></div>
+            <canvas id="customerAcqChart"></canvas>
+          </div>
+          <div class="chart-card wide">
+            <div class="chart-header"><h3>Sales by Category</h3></div>
+            <canvas id="salesCategoryChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- end page-container -->
+  </main>
+
+  <!-- MODAL OVERLAY -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="modal-close" onclick="App.closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="App.closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modalSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
